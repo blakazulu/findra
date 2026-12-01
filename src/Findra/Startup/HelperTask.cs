@@ -17,6 +17,34 @@ public static class HelperTask
 {
     public const string TaskName = "Findra names helper";
 
+    /// <summary>The execution alias the Store package declares for findra.exe.</summary>
+    public const string AliasName = "findra.exe";
+
+    /// <summary>
+    /// The program the task should start. Outside a package, the one that is running. Inside a
+    /// Store package, the package's execution alias under the user's WindowsApps folder: Windows
+    /// refuses to start an exe in a Store-signed package by its path (access denied, even
+    /// elevated) unless it is declared as an alias, and the alias path also stays the same across
+    /// Store updates, where the versioned folder moves.
+    ///
+    /// <para>The alias lives in the user's own profile, so a process running as the user could
+    /// replace it and be started elevated at the next sign-in. That trade-off was accepted for
+    /// the Store copy; the installer's copy still starts a path only an administrator can change.
+    /// </para>
+    /// </summary>
+    public static string ExeForTask(string? running, bool packaged, string localAppData)
+    {
+        ArgumentNullException.ThrowIfNull(localAppData);
+        return packaged
+            ? Path.Combine(localAppData, "Microsoft", "WindowsApps", AliasName)
+            : running ?? "";
+    }
+
+    /// <summary><see cref="ExeForTask"/> for this process.</summary>
+    public static string ExeForThisCopy() =>
+        ExeForTask(Environment.ProcessPath, Packaged.IsPackaged,
+                   Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+
     /// <summary>
     /// The task definition. Both interpolated values are XML-escaped: `&amp;` is legal in a
     /// Windows path (`D:\Tools &amp; Utils\findra.exe`) and in an account name, and unescaped it
@@ -111,9 +139,10 @@ $"""
     }
 
     /// <summary>
-    /// Whether the registered task must be written again for the program that is running now.
-    /// A Microsoft Store update moves Findra to a new versioned folder, so inside a package any
-    /// difference means the task starts a copy that is no longer this one. Outside a package the
+    /// Whether the registered task must be written again for <paramref name="running"/>, the
+    /// program <see cref="ExeForTask"/> names for this copy. Inside a package that is the alias,
+    /// so any difference is a task an older version wrote against its versioned folder, which
+    /// moves once and then stays. Outside a package the
     /// install folder never moves, and a different path is usually a second copy on purpose - a
     /// build from source beside the installed one - so it is only rewritten when the program it
     /// names is gone; rewriting it for every copy that runs would ask for permission each time

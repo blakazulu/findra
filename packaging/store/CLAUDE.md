@@ -14,7 +14,9 @@ not touch it.
   after certification, so the bundle is **unsigned on purpose** - never add a signing step to it.
 - **`Package.appxmanifest`** is a desktop-bridge package (`Windows.FullTrustApplication`) with
   `runFullTrust`, **`allowElevation`** (restricted, human-reviewed: the one UAC prompt that registers
-  the names-helper task; accepted at certification) and a `windows.startupTask`. `Version` and
+  the names-helper task; accepted at certification), a `windows.startupTask`, and the
+  **`findra.exe` execution alias** (uap5), which is the only way the helper task can start a
+  Store-signed exe (see `src/Findra/Startup/CLAUDE.md`). `Version` and
   `ProcessorArchitecture` are filled by the script, never committed. If a later review refuses
   `allowElevation`, the fallback is a build with name search disabled, said in the listing - decided
   only after an actual refusal.

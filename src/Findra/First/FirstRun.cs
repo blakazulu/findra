@@ -527,6 +527,14 @@ public static class FirstRun
     /// leaves name search permanently empty.</summary>
     public static bool NeedsHelperRegistration(HelperTaskState state) => state != HelperTaskState.Registered;
 
+    /// <summary>The same, and a registered task that starts another copy is written again on the
+    /// terms <see cref="HelperTask.NeedsRewriting"/> sets. A first run does not pass through the
+    /// startup stage that rewrites stale tasks, and uninstalling a Store copy deletes its settings
+    /// but not the task, so a reinstall would otherwise keep a task that cannot start.</summary>
+    public static bool NeedsHelperRegistration(HelperTaskState state, string? recorded, string target,
+                                               bool packaged, Func<string, bool> exists) =>
+        NeedsHelperRegistration(state) || HelperTask.NeedsRewriting(recorded, target, packaged, exists);
+
     /// <summary>Every file the current selection still owes, in the order the rows are drawn. The
     /// window hands this to <see cref="FirstRunDownloads.RunAsync"/>.</summary>
     public static IReadOnlyList<Model> Wanted(FirstRunState s, string? dir = null)

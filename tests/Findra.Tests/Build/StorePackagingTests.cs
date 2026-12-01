@@ -27,7 +27,19 @@ public class StorePackagingTests
     private static readonly XNamespace Rescap =
         "http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities";
 
+    private static readonly XNamespace Uap5 = "http://schemas.microsoft.com/appx/manifest/uap/windows10/5";
+
     private static XDocument Manifest() => XDocument.Load(Repo.Path_(ManifestPath));
+
+    [Fact]
+    public void TheHelperTaskCanStartThePackagedExeThroughItsAlias()
+    {
+        // The task starts the alias, and the alias exists only because the manifest declares it.
+        XElement ext = Manifest().Descendants(Uap5 + "Extension")
+            .Single(e => (string?)e.Attribute("Category") == "windows.appExecutionAlias");
+        Assert.Equal(Findra.Startup.HelperTask.AliasName,
+            ext.Descendants(Uap5 + "ExecutionAlias").Single().Attribute("Alias")?.Value);
+    }
 
     /// <summary>Every image the manifest names, with the pixel size its own file name declares.</summary>
     private static readonly (string File, int W, int H)[] Tiles =

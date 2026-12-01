@@ -414,14 +414,15 @@ internal sealed class Shell : ISettingsHost
     {
         try
         {
-            string running = Environment.ProcessPath ?? "";
+            string target = HelperTask.ExeForThisCopy();
             string? recorded = HelperTask.RecordedExe();
-            if (!HelperTask.NeedsRewriting(recorded, running, Packaged.IsPackaged, File.Exists)) return;
+            if (!HelperTask.NeedsRewriting(recorded, target, Packaged.IsPackaged, File.Exists)) return;
 
-            Log.Info("startup", $"the names helper task starts {recorded}, which is not this copy ({running}); registering it again");
+            Log.Info("startup", $"the names helper task starts {recorded}, not {target} for this copy " +
+                                $"({Environment.ProcessPath}); registering it again");
             // A helper still running from the old folder holds it open; it is asked to stop first.
             HelperTask.Stop();
-            Log.Info("startup", HelperTask.Register(running)
+            Log.Info("startup", HelperTask.Register(target)
                 ? "the names helper task now starts this copy"
                 : "the names helper task could not be registered again; the next start asks again");
         }
@@ -712,7 +713,7 @@ internal sealed class Shell : ISettingsHost
             // The names helper first, and immediately: it is the one thing that does not wait for
             // the download, because searching by name works with nobody's models. Its Windows prompt
             // comes up now, and waiting for the answer runs beside the next step.
-            Task helper = RegisterAndStartHelper(exe);
+            Task helper = RegisterAndStartHelper(HelperTask.ExeForThisCopy());
 
             // And now the rest of Findra - the hotkey, the capsule, the content index, the tray and
             // the update check - which have been waiting for this answer rather than appearing
@@ -770,7 +771,9 @@ internal sealed class Shell : ISettingsHost
     /// </summary>
     private static Task RegisterAndStartHelper(string exe) => Task.Run(() =>
     {
-        bool registered = !FirstRun.NeedsHelperRegistration(HelperTask.Query().State)
+        HelperTaskState state = HelperTask.Query().State;
+        string? recorded = state == HelperTaskState.Registered ? HelperTask.RecordedExe() : null;
+        bool registered = !FirstRun.NeedsHelperRegistration(state, recorded, exe, Packaged.IsPackaged, File.Exists)
                           || HelperTask.Register(exe);
 
         if (registered && HelperTask.EnsureRunning())
@@ -2105,7 +2108,7 @@ internal sealed class Shell : ISettingsHost
                 // Register raises the one UAC prompt itself (runas), so this must not be on the UI
                 // thread. A refused prompt throws Win32Exception 1223 into Register's own catch and
                 // returns false.
-                bool ok = HelperTask.Register(Environment.ProcessPath ?? "");
+                bool ok = HelperTask.Register(HelperTask.ExeForThisCopy());
                 if (ok) HelperTask.EnsureRunning();     // and start it now, not at the next logon
                 HelperTaskState state = HelperTask.Query().State;
                 Dispatcher.UIThread.Post(() => SettingsWindow.Open?.UseHelperState(state));

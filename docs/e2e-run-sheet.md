@@ -1352,8 +1352,10 @@ which, and the log line under `update` names the host or the mismatch.
 **Do:** after the Store has certified a build, install it from the Store, then let the Store
 install the next one. Start Findra after each.
 
-**Pass:** catalogue 71 and 72 as written: one permission prompt after the update and names still
-answer; the update window's Store step; the Startup apps entry follows the toggle.
+**Pass:** catalogue 71 and 72 as written: names answer after the first screen's one prompt;
+`findra --searchprobe` from a terminal reaches the helper; one prompt after updating from a
+version without the alias, none after a later update; the update window's Store step; the Startup
+apps entry follows the toggle.
 
 ### 9.12 (catalogue 77) The arm64 job - eye
 

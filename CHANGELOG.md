@@ -21,6 +21,15 @@ and Findra follows [Semantic Versioning](https://semver.org/spec/v2.0.0/).
 - Documentation: the notes for working on Findra's code are split by folder, so each part of the
   program carries its own rules beside it, and the Microsoft Store record says the listing is live.
 
+### Fixed
+
+- **A copy installed from the Microsoft Store finds files by name.** The background helper that
+  builds the list of file names could never start in a Store install, so name search stayed empty
+  and nothing was read inside files either. Windows now starts the helper through the app's
+  `findra` command. The first start after this update asks for permission once to move the helper
+  there; later Store updates do not ask again. As a side effect, `findra` works as a command in a
+  terminal on a Store install.
+
 ### Security
 
 - **The build no longer pulls in a flagged version of a cryptography library.** A test-only

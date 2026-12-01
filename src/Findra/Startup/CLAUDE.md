@@ -45,10 +45,18 @@ arm throws.
   a way Findra cannot fix: keep a non-fatal path that leaves names working on whatever reads
   unelevated. `HelperTask.RunSchtasks` drains both streams as tasks before waiting; `Register` reads
   the result of its own timeout.
-- **Inside a Store package the task follows the versioned folder**: `HelperTask.NeedsRewriting`
-  re-registers at every start when the task names another copy - inside a package any difference,
-  outside one only a program that is gone (a source build must not take over the installed copy's
-  task). `Autostart.RunKey` is then the package's `windows.startupTask` (`Autostart.PackageTaskId`)
+- **Inside a Store package the task starts the execution alias**, never the versioned folder:
+  Windows refuses to start a Store-signed package's exe by path unless it is an alias (found
+  2026-12-01; the Store copy's helper had never started). Every registration passes
+  `HelperTask.ExeForThisCopy()` (the alias `%LOCALAPPDATA%\Microsoft\WindowsApps\findra.exe` inside
+  a package, the running exe outside; `StorePackagingTests` ties `AliasName` to the manifest).
+  `HelperTask.NeedsRewriting` re-registers at every start when the task names anything else -
+  inside a package any difference, outside one only a program that is gone (a source build must
+  not take over the installed copy's task). **Accepted risk, owner's decision 2026-12-01:** the
+  alias is user-writable, so an unelevated process could swap it and be started elevated at
+  sign-in, and an MSIX uninstall runs no code, so the task outlives the package and then starts
+  whatever any process puts at that path (`docs/store.md` has the removal command). Do not extend
+  this to the installer's copy. `Autostart.RunKey` is then the package's `windows.startupTask` (`Autostart.PackageTaskId`)
   and `InstallSource` is `store`, known rather than recorded. All keyed on `Packaged.IsPackaged`
   (`StoreCopyTests`).
 

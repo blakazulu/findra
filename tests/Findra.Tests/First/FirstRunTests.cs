@@ -492,6 +492,29 @@ public class FirstRunTests
         Assert.Equal(needed, FirstRun.NeedsHelperRegistration(state));
     }
 
+    [Fact]
+    public void AStoreFirstRunTakesOverATaskThatStartsAnotherCopy()
+    {
+        // Uninstalling a Store copy deletes its settings but not the task, so a reinstall shows
+        // the first screen over a task that names an old versioned folder, or the installer's
+        // copy. Keeping that task leaves name search empty for the whole first session.
+        const string alias = @"C:\Users\someone\AppData\Local\Microsoft\WindowsApps\findra.exe";
+        const string old = @"C:\Program Files\WindowsApps\LirazShakaAmir.Findra_0.9.0.0_x64__6wbaw9fmp3y9t\findra.exe";
+        Assert.True(FirstRun.NeedsHelperRegistration(HelperTaskState.Registered, old, alias, packaged: true, exists: _ => true));
+        Assert.False(FirstRun.NeedsHelperRegistration(HelperTaskState.Registered, alias, alias, packaged: true, exists: _ => true));
+        Assert.True(FirstRun.NeedsHelperRegistration(HelperTaskState.NotRegistered, null, alias, packaged: true, exists: _ => true));
+        Assert.True(FirstRun.NeedsHelperRegistration(HelperTaskState.Unknown, null, alias, packaged: true, exists: _ => true));
+    }
+
+    [Fact]
+    public void AnInstallerFirstRunKeepsATaskThatStartsAnotherCopyThatIsStillThere()
+    {
+        const string installed = @"C:\Program Files\Findra\findra.exe";
+        const string source = @"D:\Code\findra\src\Findra\bin\Debug\findra.exe";
+        Assert.False(FirstRun.NeedsHelperRegistration(HelperTaskState.Registered, installed, source, packaged: false, exists: _ => true));
+        Assert.True(FirstRun.NeedsHelperRegistration(HelperTaskState.Registered, installed, source, packaged: false, exists: _ => false));
+    }
+
     // ---- the second act ----------------------------------------------------------------------
 
     [Fact]

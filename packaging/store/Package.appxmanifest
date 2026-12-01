@@ -14,10 +14,11 @@
 -->
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
          xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
-         IgnorableNamespaces="uap uap10 rescap desktop">
+         IgnorableNamespaces="uap uap5 uap10 rescap desktop">
 
   <Identity Name="LirazShakaAmir.Findra"
             Publisher="CN=8B3919EF-5B9D-4935-A322-FC9435A969F6"
@@ -63,6 +64,16 @@
         <desktop:Extension Category="windows.startupTask">
           <desktop:StartupTask TaskId="FindraStartup" Enabled="false" DisplayName="Findra" />
         </desktop:Extension>
+        <!-- Windows starts an exe in a Store-signed package by its path only when the package
+             declares it as an execution alias. The names-helper task starts findra.exe through
+             this alias, %LOCALAPPDATA%\Microsoft\WindowsApps\findra.exe; without it the task is
+             refused and name search never starts. -->
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="findra.exe"
+                        EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias>
+            <uap5:ExecutionAlias Alias="findra.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
       </Extensions>
     </Application>
   </Applications>

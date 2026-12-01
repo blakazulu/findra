@@ -606,10 +606,15 @@ person makes by looking; two are destructive and belong last.
 
 ## From the five improvements
 
-71. **A Store copy keeps its names across a Store update.** Install the Store build, let the Store
-    update it, start Findra. One permission prompt appears; the log says `the names helper task
-    starts ..._<old version>_..., which is not this copy` and then `now starts this copy`;
-    `findra --searchprobe` answers from the helper. Declining the prompt: the next start asks again.
+71. **A Store copy has names after install and keeps them across a Store update.** Install the
+    Store build and answer the first screen: one permission prompt, then `findra --searchprobe`
+    (from a terminal, through the package's alias) answers from the helper and the card finds a
+    file by name. A copy updated from a version older than the alias shows one prompt at the first
+    start; the log says `the names helper task starts ..._<old version>_..., not
+    ...\Microsoft\WindowsApps\findra.exe for this copy` and then `now starts this copy`. The next
+    Store update shows no prompt at all. Declining the prompt: the next start asks again. This is
+    the only check of the alias on a Store-signed package; the mechanism was proven on a sideloaded
+    one only.
 72. **A Store copy is updated by the Store, and starts at sign-in through the Store's entry.**
     Check for updates opens "The Microsoft Store updates Findra" with Open Store, and nothing in the
     log mentions GitHub; Settings > About has no check-for-updates switch. "Start Findra when I sign

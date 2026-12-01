@@ -179,6 +179,38 @@ public class StoreCopyTests : IDisposable
         Assert.False(HelperTask.NeedsRewriting(Old, "", packaged: true, exists: _ => false));
     }
 
+    // ---- what the helper task starts -----------------------------------------------------------
+
+    private const string Local = @"C:\Users\someone\AppData\Local";
+    private const string Alias = @"C:\Users\someone\AppData\Local\Microsoft\WindowsApps\findra.exe";
+
+    [Fact]
+    public void InsideAPackageTheTaskStartsTheAliasNotTheVersionedFolder()
+    {
+        // Windows refuses to start an exe in a Store-signed package by its path unless the
+        // package declares it as an execution alias, so the versioned folder would never start.
+        Assert.Equal(Alias, HelperTask.ExeForTask(New, packaged: true, Local));
+        Assert.Equal(Alias, HelperTask.ExeForTask(null, packaged: true, Local));
+    }
+
+    [Fact]
+    public void OutsideAPackageTheTaskStartsTheRunningProgram()
+    {
+        const string installed = @"C:\Program Files\Findra\findra.exe";
+        Assert.Equal(installed, HelperTask.ExeForTask(installed, packaged: false, Local));
+        Assert.Equal("", HelperTask.ExeForTask(null, packaged: false, Local));
+    }
+
+    [Fact]
+    public void AStoreCopyMovesItsTaskToTheAliasOnceAndThenStaysThere()
+    {
+        // A task written by an older version names its versioned folder and moves once; after
+        // that a Store update changes nothing the task records, so it never asks again.
+        string target = HelperTask.ExeForTask(New, packaged: true, Local);
+        Assert.True(HelperTask.NeedsRewriting(Old, target, packaged: true, exists: _ => true));
+        Assert.False(HelperTask.NeedsRewriting(Alias, target, packaged: true, exists: _ => true));
+    }
+
     // ---- the listing ---------------------------------------------------------------------------
 
     [Fact]

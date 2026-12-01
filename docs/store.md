@@ -197,13 +197,32 @@ change, a smaller product, and the reason the attempt order is: submit as-is fir
 A packaged Findra does three things differently, each decided by `Packaged.IsPackaged`
 (`GetCurrentPackageFullName`), and each tested in `StoreCopyTests`:
 
-1. **The scheduled task follows the versioned folder.** A packaged exe lives under
-   `C:\Program Files\WindowsApps\<package>_<version>_...`, which moves on every update. At every
-   start `HelperTask.RecordedExe` reads the task's command back from its XML, and
-   `HelperTask.NeedsRewriting` re-registers it when it names another copy: inside a package any
-   difference (the old folder may linger), outside one only a program that is gone (so a source
-   build beside the installed copy never takes the task over). Re-registering is one UAC
-   prompt at the first start after an update; declined, the next start asks again.
+1. **The scheduled task starts the package's execution alias.** A packaged exe lives under
+   `C:\Program Files\WindowsApps\<package>_<version>_...`, and Windows refuses to start an exe in a
+   Store-signed package by that path (0x80070005, even elevated) unless the package declares it
+   as an execution alias. Found on 2026-12-01: until then the Store copy's helper never started,
+   so it had no name search and read nothing. The manifest declares `findra.exe` as an alias, and
+   inside a package `HelperTask.ExeForTask` registers `%LOCALAPPDATA%\Microsoft\WindowsApps\
+   findra.exe`, which also stays put across updates. At every start `HelperTask.RecordedExe`
+   reads the task's command back from its XML, and `HelperTask.NeedsRewriting` re-registers it
+   when it names anything else: inside a package any difference (a task an older version wrote
+   against its versioned folder moves once, with one UAC prompt; declined, the next start asks
+   again), outside one only a program that is gone (so a source build beside the installed copy
+   never takes the task over).
+
+   **The accepted risk.** The alias is a file in the user's own profile, and any process running
+   as the user can replace it. The task runs it elevated at every sign-in, so malware running
+   unelevated as the user could swap it and gain administrator rights without a UAC prompt. The
+   owner accepted this on 2026-12-01 over the alternative, a Store copy that finds files by
+   walking folders without elevation (slower, and new change-following work for system drives).
+   The installer's copy is unaffected: its task starts a path only an administrator can change.
+
+   **It outlasts an uninstall.** Removing an MSIX runs none of Findra's code, so the task stays
+   registered after the Store copy is uninstalled. Windows removes the alias, but the folder stays
+   writable by the user, so any unelevated process can put a plain `findra.exe` there and have it
+   started elevated at every sign-in, after the person believes Findra is gone. Before the alias
+   the leftover task named the WindowsApps folder and was harmless. Removing it takes an
+   administrator terminal: `schtasks /delete /tn "Findra names helper" /f`.
 2. **The Store updates a Store copy.** `InstallSource` records `store` for any packaged copy,
    whatever an earlier copy wrote down. `UpdateCheck.CheckAsync` sends nothing for it, manual or
    not; the update window opens on its own step ("The Microsoft Store updates Findra", with
