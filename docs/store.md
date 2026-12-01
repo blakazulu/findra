@@ -221,8 +221,11 @@ A packaged Findra does three things differently, each decided by `Packaged.IsPac
    registered after the Store copy is uninstalled. Windows removes the alias, but the folder stays
    writable by the user, so any unelevated process can put a plain `findra.exe` there and have it
    started elevated at every sign-in, after the person believes Findra is gone. Before the alias
-   the leftover task named the WindowsApps folder and was harmless. Removing it takes an
-   administrator terminal: `schtasks /delete /tn "Findra names helper" /f`.
+   the leftover task named the WindowsApps folder and was harmless. The way out is to run
+   `findra --uninstall` in a terminal before removing the app in Settings > Apps (one UAC prompt;
+   its elevated relaunch also goes through the alias, because Windows refuses `runas` on the
+   WindowsApps path too). Once the app is gone, it takes an administrator terminal:
+   `schtasks /delete /tn "Findra names helper" /f`.
 2. **The Store updates a Store copy.** `InstallSource` records `store` for any packaged copy,
    whatever an earlier copy wrote down. `UpdateCheck.CheckAsync` sends nothing for it, manual or
    not; the update window opens on its own step ("The Microsoft Store updates Findra", with

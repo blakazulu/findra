@@ -29,6 +29,10 @@ and Findra follows [Semantic Versioning](https://semver.org/spec/v2.0.0/).
   `findra` command. The first start after this update asks for permission once to move the helper
   there; later Store updates do not ask again. As a side effect, `findra` works as a command in a
   terminal on a Store install.
+- **`findra --uninstall` works on a Store install.** It could not get administrator rights there,
+  so the scheduled task could not be removed. It now can, and it ends by saying to remove Findra in
+  Settings > Apps rather than to delete a folder Windows does not let anyone delete. Run it before
+  removing the Store app: removing the app alone leaves the task behind.
 
 ### Security
 

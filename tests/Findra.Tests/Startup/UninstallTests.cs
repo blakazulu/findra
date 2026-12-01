@@ -322,6 +322,21 @@ public class UninstallTests : IDisposable
     }
 
     [Fact]
+    public void AStoreCopyIsToldToFinishInSettingsNotToDeleteItsFolder()
+    {
+        // A Store copy runs from WindowsApps, which nobody can delete by hand; the app is removed
+        // from Settings > Apps instead. Telling them to delete that folder sends them nowhere.
+        const string store = @"C:\Program Files\WindowsApps\LirazShakaAmir.Findra_0.9.0.0_x64__6wbaw9fmp3y9t";
+        string text = Uninstall.Describe(Uninstall.Plan(purge: false, Measured), store, purge: false, packaged: true);
+
+        Assert.DoesNotContain(store, text, StringComparison.Ordinal);
+        Assert.Contains("Settings > Apps", text, StringComparison.Ordinal);
+        Assert.Equal("Remove Findra in Settings > Apps to finish.", Uninstall.FinishLine(store, packaged: true));
+        Assert.Equal(@"Delete C:\Program Files\Findra yourself to finish.",
+                     Uninstall.FinishLine(@"C:\Program Files\Findra", packaged: false));
+    }
+
+    [Fact]
     public void ThePurgePromptSaysThatHandWrittenPalettesGoWithIt()
     {
         // --purge deletes %APPDATA%\Findra, which holds palettes.json. That is correct against

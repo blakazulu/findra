@@ -21,7 +21,8 @@ public static class HelperTask
     public const string AliasName = "findra.exe";
 
     /// <summary>
-    /// The program the task should start. Outside a package, the one that is running. Inside a
+    /// The program anything outside this process should start for this copy: the helper task, and
+    /// the elevated relaunch of <c>--uninstall</c>. Outside a package, the one that is running. Inside a
     /// Store package, the package's execution alias under the user's WindowsApps folder: Windows
     /// refuses to start an exe in a Store-signed package by its path (access denied, even
     /// elevated) unless it is declared as an alias, and the alias path also stays the same across

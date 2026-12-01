@@ -216,7 +216,7 @@ public static class Uninstall
 
     /// <summary>What the person is told before anything happens. Every size in it is measured, not
     /// declared (spec §2a).</summary>
-    public static string Describe(UninstallPlan plan, string appFolder, bool purge)
+    public static string Describe(UninstallPlan plan, string appFolder, bool purge, bool packaged = false)
     {
         ArgumentNullException.ThrowIfNull(plan);
         var sb = new StringBuilder();
@@ -251,10 +251,23 @@ public static class Uninstall
         }
 
         sb.AppendLine();
-        sb.AppendLine($"It cannot delete the folder it is running from: {appFolder}");
-        sb.AppendLine("Remove that yourself, or let the installer's uninstaller do it.");
+        if (packaged)
+        {
+            sb.AppendLine("It cannot remove the app itself, which came from the Microsoft Store.");
+            sb.AppendLine("Remove Findra in Settings > Apps afterwards.");
+        }
+        else
+        {
+            sb.AppendLine($"It cannot delete the folder it is running from: {appFolder}");
+            sb.AppendLine("Remove that yourself, or let the installer's uninstaller do it.");
+        }
         return sb.ToString();
     }
+
+    /// <summary>The one instruction that finishes the job. A Store copy's folder is under
+    /// WindowsApps, which nobody deletes by hand; the Store app is removed in Settings.</summary>
+    public static string FinishLine(string appFolder, bool packaged) =>
+        packaged ? "Remove Findra in Settings > Apps to finish." : $"Delete {appFolder} yourself to finish.";
 
     /// <summary>The report --dry-run leaves for the installer to read. Inno cannot capture a child
     /// process's standard output, and the alternative - the installer estimating the size itself -
@@ -403,7 +416,7 @@ public static class Uninstall
 
         string appFolder = Path.GetDirectoryName(Environment.ProcessPath ?? "") ?? "";
         UninstallPlan plan = Plan(purge, Measure());
-        string report = Describe(plan, appFolder, purge);
+        string report = Describe(plan, appFolder, purge, Packaged.IsPackaged);
 
         if (dry)
         {
@@ -480,7 +493,7 @@ public static class Uninstall
                     $"Remove it by hand: schtasks /delete /tn \"{HelperTask.TaskName}\" /f");
             foreach (Removal r in removed.Where(r => !r.Removed))
                 Console.Error.WriteLine($"findra: {r.Label} was not removed - {r.Problem}: {r.Path}");
-            Console.WriteLine($"findra: delete {appFolder} yourself to finish removing it.");
+            Console.WriteLine("findra: " + FinishLine(appFolder, Packaged.IsPackaged));
         }
 
         Log.Flush();
@@ -511,7 +524,9 @@ public static class Uninstall
     /// <param name="appFolder">The folder the child cannot delete, named in the closing line.</param>
     private static int Relaunch(string[] args, string report, string appFolder, bool quiet)
     {
-        string exe = Environment.ProcessPath ?? "";
+        // Inside a Store package the elevated child must be started through the alias, like the
+        // helper task: Windows refuses to start a Store-signed exe by its path, elevated or not.
+        string exe = HelperTask.ExeForThisCopy();
         if (exe.Length == 0) return 2;
 
         if (report.Length > 0) Console.Write(report);
@@ -529,7 +544,7 @@ public static class Uninstall
             if (!quiet)
             {
                 if (code == 0)
-                    Console.WriteLine($"findra: removed. Delete {appFolder} yourself to finish.");
+                    Console.WriteLine("findra: removed. " + FinishLine(appFolder, Packaged.IsPackaged));
                 else
                     Console.Error.WriteLine(
                         "findra: the elevated run did not finish cleanly (exit " +
