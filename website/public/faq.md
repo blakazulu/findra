@@ -71,7 +71,9 @@ failure state: only the first pass through your files is slower. When another pr
 Once, for one call. A helper process opens the NTFS volume to read the file table, which is the
 only thing in Findra that needs them. Everything else runs at normal integrity, including the part
 that opens and decodes your files, so a malformed document never meets an elevated process.
-Uninstalling always removes that elevated logon task.
+The uninstaller always removes that elevated logon task. On a Microsoft Store copy, run
+`findra --uninstall` before removing the app, because Windows removes a Store app without running
+any of its clean-up.
 
 ## How much disk space does Findra need?
 

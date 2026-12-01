@@ -92,7 +92,8 @@ about your files or searches, and it goes nowhere unless you paste it somewhere.
 ## Deleting it
 
 Uninstalling Findra removes the application, the scheduled task it registered and any
-autostart entry.
+autostart entry. A Microsoft Store copy is the exception: Windows removes it without running any of
+its clean-up, so run `findra --uninstall` first, or the scheduled task stays behind.
 
 It keeps your index, your downloaded models and your settings by default, because
 re-downloading gigabytes and re-indexing a disk is expensive and most people who uninstall

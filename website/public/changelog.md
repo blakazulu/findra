@@ -5,6 +5,49 @@ All notable changes to Findra are documented here.
 The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and Findra follows [Semantic Versioning](https://semver.org/spec/v2.0.0/).
 
+## [0.9.1 - 1 December 2026](https://github.com/blakazulu/findra/releases/tag/v0.9.1)
+
+### Added
+
+- **Findra is in the Microsoft Store.** It is listed at
+  https://apps.microsoft.com/detail/9p78z9kt48pr, and the README, the front page and the install
+  page now link it. A copy installed from the Store is updated by the Store, which can be a little
+  behind the releases page.
+
+### Changed
+
+- **Findra's site has moved to https://findra.esekpo.co.il.** The old address forwards there, and
+  the README now links the new one.
+
+### Fixed
+
+- **A copy installed from the Microsoft Store finds files by name.** The background helper that
+  builds the list of file names could never start in a Store install, so name search stayed empty
+  and nothing was read inside files either. Windows now starts the helper through the app's
+  `findra` command. The first start after this update asks for permission once to move the helper
+  there; later Store updates do not ask again. As a side effect, `findra` works as a command in a
+  terminal on a Store install.
+- **`findra --uninstall` works on a Store install.** It could not get administrator rights there,
+  so the scheduled task could not be removed. It now can, and it ends by saying to remove Findra in
+  Settings > Apps rather than to delete a folder Windows does not let anyone delete. Run it before
+  removing the Store app: removing the app alone leaves the task behind, and another program
+  running as you could then use it to get administrator rights. The README, the install page, the
+  FAQ, the privacy policy and the security policy now say so.
+- **The first screen replaces a name helper task that cannot start.** Reinstalling Findra could keep
+  a task left by a copy that is gone, and name search stayed empty until the next start.
+
+### Security
+
+- **The Microsoft Store copy's helper starts through a file in your own profile.** It is the only
+  way Windows lets the task start a Store app. A program already running as you could replace that
+  file and be started with administrator rights at the next sign-in. Copies from the installer or
+  winget are not affected unless the Store copy is installed too, because the two share one task:
+  on their own, their helper starts from a folder only an administrator can change.
+- **The build no longer pulls in a flagged version of a cryptography library.** A test-only
+  dependency reached an older System.Security.Cryptography.Pkcs that two security advisories have
+  since been raised against; the version it uses is now pinned to a current one. This is in the
+  tests only and never shipped in Findra itself.
+
 ## [0.9.0 - 30 September 2026](https://github.com/blakazulu/findra/releases/tag/v0.9.0)
 
 ### Added

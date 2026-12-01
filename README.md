@@ -320,11 +320,18 @@ Full detail, including what the index contains and what the logs record, is in
                                     autostart entry and the program files
     findra --uninstall --purge      also delete the models, the index and the settings
 
-Uninstalling always removes the `HighestAvailable` scheduled task, because an elevated logon
+The uninstaller always removes the `HighestAvailable` scheduled task, because an elevated logon
 task pointing at a binary that is no longer there is a defect and not an inconvenience. It
 keeps your models, your index and your settings by default; deleting them is a checkbox in
 the installer's uninstaller and `--purge` on the command line, and either way you are told
 the measured size it would free before it happens.
+
+**On a Microsoft Store copy, run `findra --uninstall` before removing the app in Settings.** Windows
+removes a Store app without running any of its clean-up, so removing the app alone leaves the
+elevated task behind, and another program running as you could then use it to get administrator
+rights. If the app is already gone, run this in an administrator terminal:
+
+    schtasks /delete /tn "Findra names helper" /f
 
 `findra --uninstall --dry-run` prints the whole plan and changes nothing.
 

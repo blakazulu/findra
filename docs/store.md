@@ -163,6 +163,12 @@ above on 1920x1080, including the first-run screen whose buttons were below the 
 The resubmission passed certification, `allowElevation` included, and the listing went live
 with a release date of 30 September 2026, 11:53 UTC. The fallback below was not needed.
 
+### 5d. The next upload: 0.9.1
+
+Upload `findra_0.9.1.0.msixbundle` on the Packages page (replacing 0.9.0) and set "What's new in
+this version" from the 0.9.1 CHANGELOG section. The package now declares the `findra.exe` execution
+alias. Then run checklist item 71 on the copy the Store delivers.
+
 ### 6. Certification
 
 Certification reads the restricted-capability justification and can take longer for it. If

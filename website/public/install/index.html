@@ -134,7 +134,7 @@
           <b>Download the installer from the
           <a href="https://github.com/blakazulu/findra/releases/latest" rel="noopener">releases page</a></b>, which
           carries one for x64 and one for arm64. That is the whole install of
-          <span data-stamp="release">Findra 0.9.0, released on 30 September 2026</span>.
+          <span data-stamp="release">Findra 0.9.1, released on 1 December 2026</span>.
           Or run
           <code style="font-family:var(--mono);font-size:15px;color:var(--ink-dim)">winget install blakazulu.Findra</code>,
           which installs the same program from the Windows Package Manager catalogue; the catalogue
@@ -179,8 +179,11 @@
           </p>
           <h3 style="font-size:17px;margin-top:6px">How do I uninstall Findra?</h3>
           <p style="font-size:14px">
-            Uninstalling always removes the elevated logon task, because a scheduled task pointing
-            at a binary that is no longer there is a defect and not an inconvenience. It keeps your
+            The uninstaller always removes the elevated logon task, because a scheduled task pointing
+            at a binary that is no longer there is a defect and not an inconvenience. On a Microsoft
+            Store copy, run <code>findra --uninstall</code> before removing the app in Settings:
+            removing the app alone leaves that task behind, and another program running as you could
+            then use it to get administrator rights. It keeps your
             models, your index and your settings unless you say otherwise, and tells you the
             measured size it would free before it deletes anything.
           </p>

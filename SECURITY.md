@@ -42,6 +42,14 @@ What helps, roughly in order of how much:
 
 ## What is not
 
+- **The Microsoft Store copy's task starts a file you can write to.** Windows only starts a Store
+  app's program from outside through its execution alias, which lives in your own profile. A
+  program already running as you could replace it and be started with administrator rights at the
+  next sign-in. That is a known limit of the Store copy, written down in
+  [docs/store.md](docs/store.md), and it lasts until the task is removed: run `findra --uninstall`
+  before removing the Store app. On its own, the installer's copy starts a program only an
+  administrator can change, and a way around that is in scope. With both installed, the two share
+  one task, so the Store copy's limit applies.
 - **Findra ships unsigned**, and Windows warns about an unknown publisher. That is known and is
   not a vulnerability. Where it stands is in [docs/code-signing-policy.md](docs/code-signing-policy.md).
 - **The index is not encrypted.** It holds the text of the documents it indexed and sits in your

@@ -7,6 +7,8 @@ and Findra follows [Semantic Versioning](https://semver.org/spec/v2.0.0/).
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-01
+
 ### Added
 
 - **Findra is in the Microsoft Store.** It is listed at
@@ -32,10 +34,19 @@ and Findra follows [Semantic Versioning](https://semver.org/spec/v2.0.0/).
 - **`findra --uninstall` works on a Store install.** It could not get administrator rights there,
   so the scheduled task could not be removed. It now can, and it ends by saying to remove Findra in
   Settings > Apps rather than to delete a folder Windows does not let anyone delete. Run it before
-  removing the Store app: removing the app alone leaves the task behind.
+  removing the Store app: removing the app alone leaves the task behind, and another program
+  running as you could then use it to get administrator rights. The README, the install page, the
+  FAQ, the privacy policy and the security policy now say so.
+- **The first screen replaces a name helper task that cannot start.** Reinstalling Findra could keep
+  a task left by a copy that is gone, and name search stayed empty until the next start.
 
 ### Security
 
+- **The Microsoft Store copy's helper starts through a file in your own profile.** It is the only
+  way Windows lets the task start a Store app. A program already running as you could replace that
+  file and be started with administrator rights at the next sign-in. Copies from the installer or
+  winget are not affected unless the Store copy is installed too, because the two share one task:
+  on their own, their helper starts from a folder only an administrator can change.
 - **The build no longer pulls in a flagged version of a cryptography library.** A test-only
   dependency reached an older System.Security.Cryptography.Pkcs that two security advisories have
   since been raised against; the version it uses is now pinned to a current one. This is in the
@@ -563,7 +574,8 @@ and Findra follows [Semantic Versioning](https://semver.org/spec/v2.0.0/).
 
 Older releases (0.2.0 and earlier) have been moved to [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
-[Unreleased]: https://github.com/blakazulu/findra/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/blakazulu/findra/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/blakazulu/findra/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/blakazulu/findra/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/blakazulu/findra/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/blakazulu/findra/compare/v0.7.1...v0.7.2

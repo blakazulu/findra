@@ -15,7 +15,9 @@ who signs it.
 
 ## How do I uninstall Findra?
 
-Uninstalling always removes the elevated logon task. It keeps your models, your index and your
+The uninstaller always removes the elevated logon task. On a Microsoft Store copy, run
+`findra --uninstall` before removing the app in Settings: removing the app alone leaves that task
+behind, and another program running as you could then use it to get administrator rights. It keeps your models, your index and your
 settings unless you say otherwise, and tells you the measured size it would free first.
 `findra --uninstall --dry-run` prints the whole plan and changes nothing.
 

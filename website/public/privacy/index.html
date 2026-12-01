@@ -129,7 +129,7 @@
       <span class="kicker">PRIVACY</span>
       <h1>Nothing leaves your machine, except one request.</h1>
       <div class="doc-meta">
-        <span class="d">Findra 0.9.0 &middot; last reviewed 2026-10-01</span>
+        <span class="d">Findra 0.9.1 &middot; last reviewed 2026-10-01</span>
         <a class="doc-chip on" href="/privacy.md">Read as Markdown</a>
         <a class="doc-chip" href="https://github.com/blakazulu/findra/blob/main/PRIVACY.md" rel="noopener">History on GitHub</a>
       </div>
@@ -198,7 +198,7 @@
 
       <h2>Deleting it</h2>
 
-      <p>Uninstalling Findra removes the application, the scheduled task it registered and any autostart entry.</p>
+      <p>Uninstalling Findra removes the application, the scheduled task it registered and any autostart entry. A Microsoft Store copy is the exception: Windows removes it without running any of its clean-up, so run <code>findra --uninstall</code> first, or the scheduled task stays behind.</p>
 
       <p>It keeps your index, your downloaded models and your settings by default, because re-downloading gigabytes and re-indexing a disk is expensive and most people who uninstall are reinstalling. Deleting them is a checkbox in the uninstaller and a flag on the command line, and <code>findra.exe --uninstall --purge</code> removes everything.</p>
 
